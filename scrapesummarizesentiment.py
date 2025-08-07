@@ -1,10 +1,10 @@
 # 1. Install and Import Baseline Dependencies
 from transformers import PegasusTokenizer, PegasusForConditionalGeneration
 from bs4 import BeautifulSoup
-import requests
 import re
 from transformers import pipeline
 import csv
+from security import safe_requests
 
 # 2. Setup Model
 model_name = "human-centered-summarization/financial-summarization-pegasus"
@@ -18,7 +18,7 @@ monitored_tickers = ['ETH']
 print('Searching for stock news for', monitored_tickers)
 def search_for_stock_news_links(ticker):
     search_url = 'https://www.google.com/search?q=yahoo+finance+{}&tbm=nws'.format(ticker)
-    r = requests.get(search_url)
+    r = safe_requests.get(search_url)
     soup = BeautifulSoup(r.text, 'html.parser')
     atags = soup.find_all('a')
     hrefs = [link['href'] for link in atags]
@@ -44,7 +44,7 @@ print('Scraping news links.')
 def scrape_and_process(URLs):
     ARTICLES = []
     for url in URLs:
-        r = requests.get(url)
+        r = safe_requests.get(url)
         soup = BeautifulSoup(r.text, 'html.parser')
         results = soup.find_all('p')
         text = [res.text for res in results]
